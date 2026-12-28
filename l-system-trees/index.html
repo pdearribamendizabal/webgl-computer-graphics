@@ -1,0 +1,132 @@
+<html>
+<head>
+<meta charset="utf-8">
+<title>L-Systems Lindenmayer </title>
+<style>
+  body {
+    background-color: grey;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+  }
+  header {
+    width: 100%;
+    background-color: black;
+    color: white;
+    text-align: center;
+    padding: 10px 0;
+    font-size: 2em;
+  }
+  subheader {
+    width: 100%;
+    background-color: darkgrey;
+    color: white;
+    text-align: center;
+    font-size: 1.2em;
+  }
+  .main-content {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+  }
+  canvas {
+    background-color: white;
+    border: 2px solid black;
+    border-radius: 5px;
+  }
+  .controls {
+    display: flex;
+    flex-direction: column;
+    margin-left: 20px;
+  }
+  .controls label, .controls select, .controls input {
+    font-size: 1.8em;
+    margin-bottom: 10px;
+  }
+  #inputInfo {
+    font-size: 1.2em;
+    color: black;
+    background-color: white;
+    padding: 10px;
+    border: 1px solid black;
+    border-radius: 5px;
+  }
+</style>
+
+
+
+<script id="shader-vs" type="x-shader/x-vertex">#version 300 es
+
+  in vec3 aVertexPosition;
+  in vec3 aVertexColor;
+  out  vec4 colorOut;
+
+//Matriz de trasnformación
+ uniform mat4 uMvMatrix;
+ uniform mat4 uPMatrix;
+
+void main() {
+  
+  //AHORA transformo las coordenadas
+   gl_Position= uPMatrix*uMvMatrix*vec4(aVertexPosition,1.0);
+   colorOut= vec4(aVertexColor,1.0);
+    }
+</script>
+
+<script id="shader-fs" type="x-shader/x-fragment">#version 300 es
+precision mediump float;
+
+in vec4 colorOut;
+out vec4 fragColor;
+
+void main() {
+	fragColor = colorOut;
+    }
+</script>
+
+</head>
+
+<body>
+  <header>
+   L-systems de Lindenmayer
+  </header>
+  <subheader>
+    <p>PAG 2024/2025 - Pablo de Arriba Mendizábal</p>
+  </subheader>
+  <div class="main-content">
+    <canvas id="canvas" width="780" height="780">
+      El navegador no admite WEbgL
+    </canvas>
+    <div class="controls">
+      <label for="grammarDropdown">Tipo de árbol:</label>
+      <select id="grammarDropdown"></select>
+      <label for="lengthInput">Longitud:</label>
+      <input type="number" id="lengthInput" value="0.02" step="0.005" min="0.001" max="0.1">
+      <span id="lengthError" style="color: red; display: none;">Valor fuera de los límites (0.001 - 0.1)</span>
+      <label for="iterationsInput">Nº iteraciones:</label>
+      <input type="number" id="iterationsInput" step="1" min="1" max="6">
+      <span id="iterationsError" style="color: red; display: none;">Valor fuera de los límites (1 - 6)</span>
+      <label for="angleInput">Ángulo (grados):</label>
+      <input type="number" id="angleInput" step="1.0" min="5" max="30">
+      <span id="angleError" style="color: red; display: none;">Valor fuera de los límites (5 - 30)</span>
+      <label for="seasonSelect">Estación del año:</label>
+      <select id="seasonSelect">
+        <option value="spring">Primavera</option>
+        <option value="summer">Verano</option>
+        <option value="autumn">Otoño</option>
+        <option value="winter">Invierno</option>
+      </select>
+      <p id="inputInfo" style="font-size: 1.2em; color: black;">
+        Recomendaciones:<br>
+        - Longitud: 0.02<br>
+        - Nº iteraciones: 5<br>
+        - Ángulo: 25<br>
+      </p>
+    </div>
+  </div>
+  <script src="gl-matrix-min.js"></script>
+  <script src="practica2.js"></script>
+</body>
+</html>

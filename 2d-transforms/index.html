@@ -1,0 +1,243 @@
+<!doctype html>
+<html>
+<head>
+	<title>Letra ng</title>
+	<meta charset="utf-8">
+	<style>
+		
+		body {
+			background-color: lightgrey;
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			height: 100vh;
+			justify-content: center; 
+			align-items: center; 
+		}
+
+		.principal {
+			display: flex; 
+			width: 80%; 
+			max-width: 1500px; 
+			margin: 0 auto; 
+			background-color: white; 
+			box-shadow: 0px 0px 5px rgb(0, 0, 0); 
+			padding: 10px; 
+			border-radius: 5px; 
+			gap: 30px;
+		}
+
+
+		.titulo {
+			width: 100%;
+			text-align: center; 
+		}
+
+		.cuadro {
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+			border-radius: 5px;
+
+		}
+
+		canvas {
+			background-color: white;
+			width: 100%;
+			border-radius: 5px;
+			border: 2px solid rgb(167, 167, 167);
+		}
+
+		.sliders {
+			display: flex;
+			flex-direction: column;
+			background-color: rgb(255, 235, 212);
+			width: 100%;
+			padding-left: 55px;
+			padding-top: 15px;
+			border-radius: 5px;
+		}
+
+		.containerSlider {
+			display: flex;
+			flex-direction: column;
+			margin-bottom: 50px;
+			width: 100%;
+		}
+
+		input[type="range"] {
+			width: 60%;
+		}
+
+		input[type="range"] {
+			background-color: #e6e6e6;
+			border: 2px solid #ff9900; 
+			cursor: pointer; 
+		}
+
+
+		.botonesRotacion {
+			display: flex;
+			gap: 10px;
+			padding-bottom: 10px;
+
+		}
+
+		.botonesRotacion button:hover {
+			background-color: #e6e6e6;
+			border: 2px solid #ff9900; 
+			cursor: pointer; 
+
+		}
+
+		.reset {
+			display: flex;
+			width: 60%;
+		}
+
+		.reset button {
+			width: 100%;
+			padding: 10px;
+			font-size: 16px; 
+			border-radius: 5px;
+		}
+
+		.containerColor {
+			display: flex;
+			align-items: center;
+			gap: 20px;
+			padding-bottom: 30px;
+			height: 50px;
+			width: 500px;
+		}
+
+
+		input[type="color"] {
+			width: 100px;
+			height: 50px; 
+			border-radius: 5px; 
+		}
+
+		input[type="color"]:hover {
+			background-color: #e6e6e6;
+			border: 2px solid #ff9900; 
+			cursor: pointer;
+		}
+
+		input[type="checkbox"]:hover {
+			background-color: #e6e6e6; 
+			border: 2px solid #ff9900; 
+			cursor: pointer; 
+		}
+
+
+		.containerCheckbox {
+			display: flex;
+			padding-bottom: 30px;
+			gap: 10px;
+		}
+
+		.reset button:hover {
+			background-color: #ff9900;
+			color: white; 
+			cursor: pointer;
+		}
+
+
+		
+	</style>
+
+	<!-- BIBLIOTECA DE OPERACIONES DE MATRICES-->
+	<script src="./gl-matrix-min.js"></script>
+
+	<script id="shader-vs" type="x-shader/x-vertex">#version 300 es
+		/* Es el VERTEX SHADER*/
+		/* Transforma los vertices*/
+
+		in vec3 aVertexPosition;
+
+		//La rotacion sencilla
+		uniform mat4 uMatrix;
+		void main(void) {
+			//AHORA transformo las coordenadas
+			gl_Position = uMatrix * vec4(aVertexPosition, 1.0);
+		}
+	</script>
+
+	<script id="shader-fs" type="x-shader/x-fragment">#version 300 es
+		precision mediump float;
+	
+		uniform vec4 uColor; // Color uniform para la figura
+		out vec4 fragColor;
+	
+		void main(void) {
+			fragColor = uColor; // Usamos el color proporcionado por la variable uColor
+		}
+	</script>
+	
+
+</head>
+<body onload="initWebGL()">
+	<div class="titulo">
+		<h1>Letra 'ng' en alfabeto klingon</h1>
+	</div>
+	<div class="principal">
+		<div class="cuadro">
+			<canvas id="canvas" width="700" height="700">
+				El navegador no admite WEBGL
+			</canvas>
+		</div>
+
+		<div class="sliders">
+			<h2>Configuración</h2>
+			<div class="botonesRotacion">
+				<label>Rotación</label>
+				<button id="girarIzquierda" onmousedown="iniciarGiroIzquierda()" onmouseup="detenerGiro()" onmouseleave="detenerGiro()"> Izquierda </button>
+				<button id="girarDerecha" onmousedown="iniciarGiroDerecha()" onmouseup="detenerGiro()" onmouseleave="detenerGiro()"> Derecha </button>
+				<label>(Mantén presionado para rotar la figura)</label>
+			</div>
+
+			<div class="containerCheckbox">
+				<label>Selecciona eje de rotación:</label>
+				<input type="checkbox" id="rotateXY" checked onclick="seleccionarEje('XY')"> XY
+				<input type="checkbox" id="rotateXZ" onclick="seleccionarEje('XZ')"> XZ
+				<input type="checkbox" id="rotateYZ" onclick="seleccionarEje('YZ')"> YZ
+			</div>
+
+			<div class="containerSlider">
+				<label>Escalado</label>
+				<input oninput="escalarFigura()" type="range" min="0.2" max="2" value="1" step="0.02" class="slider"
+					id="escalar">
+			</div>
+
+			<div class="containerSlider">
+				<label>Traslación eje X</label>
+				<input oninput="trasladarFiguraX()" type="range" min="-1" max="1" value="0" step="0.02" class="slider"
+					id="traslacionX">
+			</div>
+
+			<div class="containerSlider">
+				<label>Traslación eje Y</label>
+				<input oninput="trasladarFiguraY()" type="range" min="-1" max="1" value="0" step="0.02" class="slider"
+					id="traslacionY">
+			</div>
+
+			<div class="containerColor">
+				<label>Selecciona el color</label>
+				<input type="color" id="colorPicker" value="#000000" onchange="cambiarColorFigura()">
+			</div>
+
+			<div class="reset">
+				<button id = "botonReset" onclick="resetear()">Reiniciar</button>
+			</div>
+
+
+			
+
+		</div>
+
+	</div>
+
+	<script src="p1.js"></script>
+</body>
+</html>
